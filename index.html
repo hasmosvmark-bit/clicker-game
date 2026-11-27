@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Dev Clicker</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: white;
+            font-family: sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: #16213e;
+            color: white;
+            border: 1px solid #0f3460;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        .tab-btn.active {
+            background: #e94560;
+        }
+        #score {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        #event-banner {
+            background: #ff9f1c;
+            color: #000;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: none;
+        }
+        #click-btn {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #e94560, #900c3f);
+            border: 5px solid #fff;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        #click-btn:active {
+            transform: scale(0.95);
+        }
+        .upgrade-btn {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+            width: 80%;
+        }
+        .about-box {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: left;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Вкладки -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('game', this)">🎮 Игра</button>
+        <button class="tab-btn" onclick="showTab('about', this)">📱 Обо мне</button>
+    </div>
+
+    <!-- Вкладка 1: Игра -->
+    <div id="game-tab">
+        <div id="event-banner">🔥 ИВЕНТ: ДВОЙНОЙ КОД (x2 монет)!</div>
+        <div>Баланс монет:</div>
+        <div id="score">0</div>
+        <div id="click-btn" onclick="tap()">КОДИТЬ 💻</div>
+        <button class="upgrade-btn" onclick="buyUpgrade()">
+            Улучшить ПК (+1 за клик) — <span id="cost">50</span> монет
+        </button>
+    </div>
+
+    <!-- Вкладка 2: Обо мне -->
+    <div id="about-tab" style="display: none;">
+        <div class="about-box">
+            <h3>Привет! 👋</h3>
+            <p>Эту игру-приложение я написал сам с нуля в 12 лет, чтобы накопить на новый телефон!</p>
+            <p>📺 <b>Мой блог:</b> @твой_канал</p>
+            <p>💼 <b>Могу сделать для тебя:</b><br>
+            — Такого же бота или кликер<br>
+            — Нарезку Shorts / TikTok</p>
+            <p>📩 Пиши: <b>@твой_ник</b></p>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // Раскрываем окно на весь экран
+
+        // Загружаем сохраненный прогресс из памяти телефона
+        let coins = parseInt(localStorage.getItem('coins')) || 0;
+        let power = parseInt(localStorage.getItem('power')) || 1;
+        let cost = parseInt(localStorage.getItem('cost')) || 50;
+        let multiplier = 1;
+
+        updateUI();
+
+        function tap() {
+            coins += power * multiplier;
+            save();
+            updateUI();
+        }
+
+        function buyUpgrade() {
+            if (coins >= cost) {
+                coins -= cost;
+                power += 1;
+                cost = Math.floor(cost * 1.6);
+                save();
+                updateUI();
+            } else {
+                alert("Не хватает монет!");
+            }
+        }
+
+        function save() {
+            localStorage.setItem('coins', coins);
+            localStorage.setItem('power', power);
+            localStorage.setItem('cost', cost);
+        }
+
+        function updateUI() {
+            document.getElementById('score').innerText = coins;
+            document.getElementById('cost').innerText = cost;
+        }
+
+        // Переключение вкладок
+        function showTab(tabName, btn) {
+            document.getElementById('game-tab').style.display = tabName === 'game' ? 'block' : 'none';
+            document.getElementById('about-tab').style.display = tabName === 'about' ? 'block' : 'none';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Случайный ивент каждые 25 секунд (длится 10 секунд)
+        setInterval(() => {
+            if (Math.random() > 0.4) { // 60% шанс запуска ивента
+                multiplier = 2;
+                document.getElementById('event-banner').style.display = 'block';
+                setTimeout(() => {
+                    multiplier = 1;
+                    document.getElementById('event-banner').style.display = 'none';
+                }, 10000);
+            }
+        }, 25000);
+    </script>
+</body>
+</html>
