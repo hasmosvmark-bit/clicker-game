@@ -308,6 +308,55 @@
             activeQuest = null;
             save(); updateUI();
         }
+
+        let forsakenTriggered = localStorage.getItem('forsakenTriggered') === 'true';
+
+        const modal = document.createElement('div');
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:15px;z-index:999;";
+        modal.innerHTML = `<div style="background:#16213e;border:2px solid #e94560;border-radius:15px;padding:18px;max-width:320px;width:100%;text-align:center;">
+            <h3 id="ev-title" style="margin-top:0;color:#ffd166;">Событие</h3>
+            <p id="ev-text" style="font-size:14px;line-height:1.4;"></p>
+            <div id="ev-btns" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
+        </div>`;
+        document.body.appendChild(modal);
+
+        function openEventModal(title, text, buttons) {
+            document.getElementById('ev-title').innerText = title;
+            document.getElementById('ev-text').innerText = text;
+            const box = document.getElementById('ev-btns');
+            box.innerHTML = "";
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = "quest-btn";
+                if (b.red) btn.classList.add('crime-btn');
+                btn.innerText = b.label;
+                btn.onclick = () => { modal.style.display = 'none'; b.action(); save(); updateUI(); };
+                box.appendChild(btn);
+            });
+            modal.style.display = 'flex';
+        }
+
+        setInterval(() => {
+            if (modal.style.display === 'flex') return;
+            const r = Math.random();
+            if (r < 0.34) {
+                openEventModal("🛒 Поход в магазин", "Ты проголодался. Сходить в магазин за энергетиком?", [
+                    { label: "⚡ Купить за 200 (x2 код на 15с)", action: () => {
+                        if (coins >= 200) { coins -= 200; multiplier = 2; setTimeout(() => multiplier = 1, 15000); }
+                    }},
+                    { label: "🚶 Остаться кодить (+500 монет)", red: true, action: () => { coins += 500; } }
+                ]);
+            } else if (r < 0.67) {
+                openEventModal("🛡️ Взлом сервера!", "Неизвестный хакер пытается украсть твои монеты!", [
+                    { label: "🔒 Включить фаервол (Защититься)", action: () => { coins += 1000; } },
+                    { label: "❌ Проигнорировать (-2 000 монет)", red: true, action: () => { coins = Math.max(0, coins - 2000); } }
+                ]);
+            } else {
+                openEventModal("🎁 Удачная находка", "Ты нашел старый жесткий диск с крипто-бонусом!", [
+                    { label: "💰 Забрать +3 500 монет", action: () => { coins += 3500; } }
+                ]);
+            }
+        }, 120000);
         setInterval(() => {
             const now = Date.now();
             (modeQuests[mode] || modeQuests.normal).forEach(q => {
@@ -333,6 +382,7 @@
                 btn.innerText = !isOpen ? "🔒 Закрыто (открой концовку)" : (mode === mKey ? "✅ Выбран" : "Играть в этом режиме");
                 btn.addEventListener('click', () => {
                     mode = mKey; coins = 0; power = 1; cost = (mode === 'hardcore' ? 100 : 50); karma = 0; busts = 0; cooldowns = {};
+                    forsakenTriggered = false; localStorage.setItem('forsakenTriggered', 'false');
                     save(); renderQuests(); renderModes(); updateUI(); switchTab('tab-game', 'btn-tab-game');
                 });
                 div.appendChild(btn);
@@ -345,16 +395,21 @@
             document.getElementById('tab-ending').style.display = 'block';
             const title = document.getElementById('ending-title'), text = document.getElementById('ending-text');
 
+            if (type === 'forsaken') {
+                title.innerText = "🌑 КОНЦОВКА: Несправедливость"; title.style.color = "#9d4edd";
+                text.innerText = "Ты бросился защищать прохожего от бандитов и погиб... Но твоя душа не исчезла — ты очнулся в мрачном мире Forsaken среди вечных испытаний. Секретная концовка открыта!";
+                coins = 0; forsakenTriggered = false; localStorage.setItem('forsakenTriggered', 'false'); save(); return;
+            }
             if (type === 'busted') {
                 title.innerText = "🚨 ПОРАЖЕНИЕ: 5-й арест!"; title.style.color = "#e94560";
-                text.innerText = "Полиция поймала тебя 5 раз! Все награбленные деньги конфискованы, а ты отправляешься в тюрьму. Попробуй снова!";
+                text.innerText = "Полиция поймала тебя 5 раз! Все деньги конфискованы, а ты отправляешься в тюрьму.";
                 coins = 0; busts = 0; cooldowns = {}; save(); return;
             }
 
             unlocked.hardcore = true;
             if (mode === 'criminal') {
                 title.innerText = "✈️ ПОБЕГ ИЗ СТРАНЫ!"; title.style.color = "#4cc9f0";
-                text.innerText = `Ты успел собрать ${coins.toLocaleString()} монет до 5-го ареста, купил билет на самолет и улетел в другую страну жить спокойно!`;
+                text.innerText = `Ты собрал ${coins.toLocaleString()} монет до 5-го ареста и улетел в другую страну жить спокойно!`;
             } else if (karma >= 0) {
                 unlocked.legend = true;
                 title.innerText = "🏆 ХОРОШАЯ КОНЦОВКА!"; title.style.color = "#4cc9f0";
@@ -368,7 +423,6 @@
         }
 
         endingBtn.addEventListener('click', () => showEnding('win'));
-
         document.getElementById('reset-btn').addEventListener('click', () => {
             coins = 0; power = 1; cost = 50; karma = 0; busts = 0; save(); updateUI(); switchTab('tab-modes', 'btn-tab-modes');
         });
@@ -387,13 +441,18 @@
             powerEl.innerText = (mode === 'legend' || mode === 'criminal') ? "1 (Фикс)" : power.toLocaleString();
             karmaEl.innerText = karma; karmaEl.style.color = karma >= 0 ? "#4cc9f0" : "#e94560";
 
-            const bustsBox = document.getElementById('busts-box');
-            if (mode === 'criminal') {
-                bustsBox.style.display = 'block';
-                document.getElementById('busts-display').innerText = `${busts}/5`;
-            } else {
-                bustsBox.style.display = 'none';
+            if (coins >= 700000 && !forsakenTriggered) {
+                forsakenTriggered = true;
+                localStorage.setItem('forsakenTriggered', 'true');
+                openEventModal("🚨 Нападение на улице!", "На твоих глазах на прохожего напали вооруженные грабители! Что сделаешь?", [
+                    { label: "🛡️ Защитить прохожего (Риск)", red: true, action: () => showEnding('forsaken') },
+                    { label: "🚶 Не помогать и уйти (Выжить)", action: () => { logEl.innerText = "Ты прошел мимо и остался жив..."; } }
+                ]);
             }
+
+            const bustsBox = document.getElementById('busts-box');
+            if (mode === 'criminal') { bustsBox.style.display = 'block'; document.getElementById('busts-display').innerText = `${busts}/5`; }
+            else { bustsBox.style.display = 'none'; }
 
             if (mode === 'legend' || mode === 'criminal') {
                 upgradeBtn.disabled = true; upgradeBtn.innerText = "🔒 В этом режиме заработок только на квестах!";
@@ -415,13 +474,6 @@
         document.getElementById('btn-tab-modes').addEventListener('click', () => switchTab('tab-modes', 'btn-tab-modes'));
         document.getElementById('btn-tab-support').addEventListener('click', () => switchTab('tab-support', 'btn-tab-support'));
         document.getElementById('btn-tab-info').addEventListener('click', () => switchTab('tab-info', 'btn-tab-info'));
-
-        setInterval(() => {
-            if (Math.random() > 0.3) {
-                multiplier = 2; document.getElementById('event-banner').style.display = 'block';
-                setTimeout(() => { multiplier = 1; document.getElementById('event-banner').style.display = 'none'; }, 10000);
-            }
-        }, 20000);
     </script>
 </body>
 </html>
