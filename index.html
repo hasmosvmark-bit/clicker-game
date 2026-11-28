@@ -18,7 +18,7 @@
         .tab-btn.active { background: #e94560; border-color: #e94560; }
         .stats-bar {
             display: flex; justify-content: space-around; background: #16213e;
-            padding: 8px; border-radius: 10px; margin-bottom: 10px; font-size: 13px;
+            padding: 8px; border-radius: 10px; margin-bottom: 10px; font-size: 12px;
         }
         #score { font-size: 34px; font-weight: bold; margin: 5px 0; color: #4cc9f0; }
         #event-banner {
@@ -82,10 +82,12 @@
         <button class="tab-btn" id="btn-tab-info">ℹ️ Инфа</button>
     </div>
 
+    <!-- Основные игровые блоки: Игра, Квесты, Режимы, Поддержка, Инфо и Концовка -->
     <div id="tab-game">
         <div class="stats-bar">
             <div>Режим: <b id="mode-display">Обычный</b></div>
             <div>⚡ <b id="power-display">1</b> | ⚖️ <b id="karma-display">0</b></div>
+            <div id="busts-box" style="display: none; color: #e94560;">🚔 <b id="busts-display">0/5</b></div>
         </div>
         <div id="event-banner">🔥 ИВЕНТ: ДВОЙНОЙ КОД (x2 монет)!</div>
         <div>Цель: <b id="goal-display">1 000 000</b></div>
@@ -112,32 +114,25 @@
         </div>
     </div>
 
-    <div id="tab-modes" style="display: none;">
-        <div id="modes-list"></div>
-    </div>
-
+    <div id="tab-modes" style="display: none;"><div id="modes-list"></div></div>
     <div id="tab-support" style="display: none;">
         <div class="card-box" style="text-align: center;">
             <h3>💖 Поддержать проект</h3>
-            <p>Если тебе понравился этот кликер, режимы и мини-игры, лучшая поддержка — рассказать о боте друзьям и подписаться на канал с обновлениями!</p>
-            <p>Новые задания и режимы выходят регулярно 🚀</p>
+            <p>Расскажи о боте друзьям и подписывайся на канал с обновлениями!</p>
         </div>
     </div>
-
     <div id="tab-info" style="display: none;">
         <div class="card-box" style="text-align: center;">
             <h3>ℹ️ Дополнительная информация</h3>
-            <p>Новости об обновлениях игры и новых функциях публикуются здесь:</p>
             <p><b>📢 Мой канал</b> (@markpmg)</p>
             <a href="https://t.me" target="_blank" class="tg-link-btn">Перейти в «Мой канал» 🚀</a>
         </div>
     </div>
-
     <div id="tab-ending" style="display: none;">
         <div class="card-box" style="text-align: center;">
             <h2 id="ending-title">Концовка</h2>
             <p id="ending-text"></p>
-            <button class="action-btn" id="reset-btn" style="background: #e94560;">🔄 Продолжить (выбрать режим)</button>
+            <button class="action-btn" id="reset-btn" style="background: #e94560;">🔄 Продолжить</button>
         </div>
     </div>
     <script>
@@ -149,13 +144,14 @@
         let power = parseInt(localStorage.getItem('power')) || 1;
         let cost = parseInt(localStorage.getItem('cost')) || 50;
         let karma = parseInt(localStorage.getItem('karma')) || 0;
+        let busts = parseInt(localStorage.getItem('busts')) || 0;
         let multiplier = 1, cooldowns = {};
 
         const modesInfo = {
             normal:   { name: "🟢 Обычный",    goal: 1000000,  desc: "Баланс кликов и квестов. Цель: 1М." },
             hardcore: { name: "💀 Хардкор",    goal: 2000000,  desc: "Цель 2М, цены x2, жесткие таймеры! (За любую концовку)" },
             legend:   { name: "🏆 Легенда IT", goal: 10000000, desc: "Клик = 1 монета. Огромные заказы на игры и сайты. Цель: 10М. (За хорошую концовку)" },
-            criminal: { name: "🚔 Криминал",   goal: 1000000,  desc: "Клик слабый. Ограбления + побег от полиции! Цель: 1М. (За плохую концовку)" }
+            criminal: { name: "🚔 Криминал",   goal: 1000000,  desc: "Ограбления + погоня! 5 арестов = проигрыш. Цель 1М = побег из страны! (За плохую концовку)" }
         };
 
         const modeQuests = {
@@ -209,7 +205,6 @@
                 setTimeout(() => updateUI(), 900);
             }
         });
-
         function renderQuests() {
             const list = document.getElementById('quests-list');
             list.innerHTML = "";
@@ -226,6 +221,7 @@
                 list.appendChild(div);
             });
         }
+
         function startMiniGame(q) {
             activeQuest = q; isChasePhase = false; currentStep = 0;
             const box = document.getElementById('minigame-box');
@@ -272,7 +268,7 @@
                     else timerEl.innerText = `⏱️ ${left.toFixed(1)} сек`;
                 }, 100);
                 stepTimer = setTimeout(() => {
-                    finishMiniGame(false, isChasePhase ? "🚔 Полиция догнала тебя! Награда потеряна." : "⏰ Время вышло!");
+                    finishMiniGame(false, isChasePhase ? "🚔 Полиция догнала тебя!" : "⏰ Время вышло!", isChasePhase);
                 }, timeLimit * 1000);
             }
         }
@@ -282,30 +278,36 @@
                 e.preventDefault();
                 if (!activeQuest) return;
                 if (parseInt(this.getAttribute('data-idx')) === litIndex) { currentStep++; nextStep(); }
-                else { finishMiniGame(false, isChasePhase ? "🚔 Ты врезался в патруль!" : "❌ Нажата не та кнопка!"); }
+                else { finishMiniGame(false, isChasePhase ? "🚔 Ты врезался в патруль!" : "❌ Нажата не та кнопка!", isChasePhase); }
             });
         });
 
-        document.getElementById('mg-cancel').addEventListener('click', () => finishMiniGame(false, "🚫 Отменено."));
+        document.getElementById('mg-cancel').addEventListener('click', () => {
+            finishMiniGame(false, isChasePhase ? "🚔 Ты сдался полиции!" : "🚫 Отменено.", isChasePhase);
+        });
 
-        function finishMiniGame(success, reason) {
+        function finishMiniGame(success, reason, caughtByPolice = false) {
             clearTimeout(stepTimer); clearInterval(countdownInterval);
             pads.forEach(p => p.classList.remove('lit', 'police'));
             const cd = success ? activeQuest.cd : Math.ceil(activeQuest.cd / 2);
             cooldowns[activeQuest.id] = Date.now() + cd * 1000;
 
+            document.getElementById('minigame-box').style.display = 'none';
+            document.getElementById('quests-list').style.display = 'block';
+
             if (success) {
                 coins += activeQuest.reward; karma += activeQuest.karma;
                 logEl.innerText = `✅ Успех! +${activeQuest.reward.toLocaleString()} монет!`;
+            } else if (mode === 'criminal' && caughtByPolice) {
+                busts++;
+                logEl.innerText = `${reason} Пойман: ${busts}/5!`;
+                if (busts >= 5) { activeQuest = null; save(); updateUI(); showEnding('busted'); return; }
             } else {
                 logEl.innerText = `${reason} (КД: ${cd}с)`;
             }
             activeQuest = null;
-            document.getElementById('minigame-box').style.display = 'none';
-            document.getElementById('quests-list').style.display = 'block';
             save(); updateUI();
         }
-
         setInterval(() => {
             const now = Date.now();
             (modeQuests[mode] || modeQuests.normal).forEach(q => {
@@ -330,7 +332,7 @@
                 btn.disabled = !isOpen || mode === mKey;
                 btn.innerText = !isOpen ? "🔒 Закрыто (открой концовку)" : (mode === mKey ? "✅ Выбран" : "Играть в этом режиме");
                 btn.addEventListener('click', () => {
-                    mode = mKey; coins = 0; power = 1; cost = (mode === 'hardcore' ? 100 : 50); karma = 0; cooldowns = {};
+                    mode = mKey; coins = 0; power = 1; cost = (mode === 'hardcore' ? 100 : 50); karma = 0; busts = 0; cooldowns = {};
                     save(); renderQuests(); renderModes(); updateUI(); switchTab('tab-game', 'btn-tab-game');
                 });
                 div.appendChild(btn);
@@ -338,12 +340,22 @@
             });
         }
 
-        endingBtn.addEventListener('click', function() {
+        function showEnding(type) {
             ['tab-game', 'tab-quests', 'tab-modes', 'tab-support', 'tab-info'].forEach(id => document.getElementById(id).style.display = 'none');
             document.getElementById('tab-ending').style.display = 'block';
             const title = document.getElementById('ending-title'), text = document.getElementById('ending-text');
+
+            if (type === 'busted') {
+                title.innerText = "🚨 ПОРАЖЕНИЕ: 5-й арест!"; title.style.color = "#e94560";
+                text.innerText = "Полиция поймала тебя 5 раз! Все награбленные деньги конфискованы, а ты отправляешься в тюрьму. Попробуй снова!";
+                coins = 0; busts = 0; cooldowns = {}; save(); return;
+            }
+
             unlocked.hardcore = true;
-            if (karma >= 0) {
+            if (mode === 'criminal') {
+                title.innerText = "✈️ ПОБЕГ ИЗ СТРАНЫ!"; title.style.color = "#4cc9f0";
+                text.innerText = `Ты успел собрать ${coins.toLocaleString()} монет до 5-го ареста, купил билет на самолет и улетел в другую страну жить спокойно!`;
+            } else if (karma >= 0) {
                 unlocked.legend = true;
                 title.innerText = "🏆 ХОРОШАЯ КОНЦОВКА!"; title.style.color = "#4cc9f0";
                 text.innerText = `Ты честно накопил ${coins.toLocaleString()} монет! Открыты режимы: 💀 Хардкор и 🏆 Легенда IT!`;
@@ -353,16 +365,18 @@
                 text.innerText = `Тебя поймала полиция с ${coins.toLocaleString()} нечестных монет! Открыты режимы: 💀 Хардкор и 🚔 Криминал!`;
             }
             save(); renderModes();
-        });
+        }
+
+        endingBtn.addEventListener('click', () => showEnding('win'));
 
         document.getElementById('reset-btn').addEventListener('click', () => {
-            coins = 0; power = 1; cost = 50; karma = 0; save(); updateUI(); switchTab('tab-modes', 'btn-tab-modes');
+            coins = 0; power = 1; cost = 50; karma = 0; busts = 0; save(); updateUI(); switchTab('tab-modes', 'btn-tab-modes');
         });
 
         function save() {
             localStorage.setItem('mode', mode); localStorage.setItem('unlocked', JSON.stringify(unlocked));
             localStorage.setItem('coins', coins); localStorage.setItem('power', power);
-            localStorage.setItem('cost', cost); localStorage.setItem('karma', karma);
+            localStorage.setItem('cost', cost); localStorage.setItem('karma', karma); localStorage.setItem('busts', busts);
         }
 
         function updateUI() {
@@ -372,6 +386,14 @@
             scoreEl.innerText = coins.toLocaleString();
             powerEl.innerText = (mode === 'legend' || mode === 'criminal') ? "1 (Фикс)" : power.toLocaleString();
             karmaEl.innerText = karma; karmaEl.style.color = karma >= 0 ? "#4cc9f0" : "#e94560";
+
+            const bustsBox = document.getElementById('busts-box');
+            if (mode === 'criminal') {
+                bustsBox.style.display = 'block';
+                document.getElementById('busts-display').innerText = `${busts}/5`;
+            } else {
+                bustsBox.style.display = 'none';
+            }
 
             if (mode === 'legend' || mode === 'criminal') {
                 upgradeBtn.disabled = true; upgradeBtn.innerText = "🔒 В этом режиме заработок только на квестах!";
