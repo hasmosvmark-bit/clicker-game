@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Dev Clicker</title>
+    <title>Dev Clicker: 1M Challenge</title>
     <script src="https://telegram.org"></script>
     <style>
         body {
@@ -16,149 +16,67 @@
             user-select: none;
             -webkit-user-select: none;
         }
-        .tabs {
-            display: flex;
-            justify-content: center;
-            gap: 5px;
-            margin-bottom: 15px;
-        }
+        .tabs { display: flex; justify-content: center; gap: 5px; margin-bottom: 12px; }
         .tab-btn {
-            flex: 1;
-            background: #16213e;
-            color: white;
-            border: 1px solid #0f3460;
-            padding: 9px 4px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
+            flex: 1; background: #16213e; color: white; border: 1px solid #0f3460;
+            padding: 9px 4px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer;
         }
-        .tab-btn.active {
-            background: #e94560;
-            border-color: #e94560;
-        }
+        .tab-btn.active { background: #e94560; border-color: #e94560; }
         .stats-bar {
-            display: flex;
-            justify-content: space-around;
-            background: #16213e;
-            padding: 10px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            font-size: 14px;
+            display: flex; justify-content: space-around; background: #16213e;
+            padding: 10px; border-radius: 12px; margin-bottom: 12px; font-size: 14px;
         }
-        #score {
-            font-size: 40px;
-            font-weight: bold;
-            margin: 8px 0;
-            color: #4cc9f0;
-        }
+        #score { font-size: 36px; font-weight: bold; margin: 6px 0; color: #4cc9f0; }
         #event-banner {
-            background: #ff9f1c;
-            color: #000;
-            padding: 8px;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 13px;
-            margin-bottom: 12px;
-            display: none;
+            background: #ff9f1c; color: #000; padding: 8px; border-radius: 10px;
+            font-weight: bold; font-size: 13px; margin-bottom: 10px; display: none;
         }
         #click-btn {
-            width: 165px;
-            height: 165px;
-            border-radius: 50%;
+            width: 160px; height: 160px; border-radius: 50%;
             background: radial-gradient(circle, #e94560, #900c3f);
-            border: 5px solid #fff;
-            color: white;
-            font-size: 20px;
-            font-weight: bold;
-            margin: 15px auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 0 25px rgba(233, 69, 96, 0.5);
-            transition: transform 0.05s;
+            border: 5px solid #fff; color: white; font-size: 20px; font-weight: bold;
+            margin: 12px auto; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 0 25px rgba(233, 69, 96, 0.5); transition: transform 0.05s;
         }
-        #click-btn.pressed {
-            transform: scale(0.92);
-        }
+        #click-btn.pressed { transform: scale(0.92); }
         .action-btn {
-            background: #0f3460;
-            color: white;
-            border: none;
-            padding: 12px 15px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: bold;
-            margin-top: 8px;
-            width: 95%;
-            cursor: pointer;
+            background: #0f3460; color: white; border: none; padding: 12px 15px;
+            border-radius: 12px; font-size: 14px; font-weight: bold; margin-top: 8px; width: 95%; cursor: pointer;
         }
         .quest-card {
-            background: #16213e;
-            padding: 12px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            text-align: left;
-            border-left: 4px solid #4cc9f0;
+            background: #16213e; padding: 11px; border-radius: 12px;
+            margin-bottom: 9px; text-align: left; border-left: 4px solid #4cc9f0;
         }
-        .quest-card.crime {
-            border-left-color: #e94560;
-        }
+        .quest-card.crime { border-left-color: #e94560; }
         .quest-btn {
-            background: #2b9348;
-            color: white;
-            border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            margin-top: 8px;
-            width: 100%;
-            cursor: pointer;
+            background: #2b9348; color: white; border: none; padding: 9px 12px;
+            border-radius: 8px; font-weight: bold; margin-top: 7px; width: 100%; cursor: pointer;
         }
-        .quest-btn.crime-btn {
-            background: #d90429;
+        .quest-btn.crime-btn { background: #d90429; }
+        .quest-btn:disabled { background: #4a4e69; color: #adb5bd; cursor: not-allowed; }
+        #minigame-box {
+            background: #16213e; padding: 18px; border-radius: 15px; border: 2px solid #4cc9f0; display: none;
         }
+        .grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px auto; max-width: 260px; }
+        .mg-pad {
+            height: 85px; background: #0f3460; border: 2px solid #3a506b;
+            border-radius: 14px; font-size: 24px; color: white; cursor: pointer;
+        }
+        .mg-pad.lit { background: #ffd166; border-color: #ffffff; box-shadow: 0 0 20px #ffd166; color: #000; }
+        #mg-timer { font-size: 18px; font-weight: bold; color: #ff9f1c; margin: 8px 0; }
         .ending-btn {
-            background: linear-gradient(45deg, #f77f00, #fcbf49);
-            color: #000;
-            border: none;
-            padding: 14px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: bold;
-            width: 95%;
-            margin-top: 12px;
-            cursor: pointer;
-            display: none;
+            background: linear-gradient(45deg, #f77f00, #fcbf49); color: #000; border: none;
+            padding: 14px; border-radius: 12px; font-size: 15px; font-weight: bold;
+            width: 95%; margin-top: 10px; cursor: pointer; display: none;
         }
         .tg-link-btn {
-            display: inline-block;
-            background: #2481cc;
-            color: white;
-            text-decoration: none;
-            padding: 12px 20px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: bold;
-            margin-top: 12px;
-            width: 80%;
+            display: inline-block; background: #2481cc; color: white; text-decoration: none;
+            padding: 12px 20px; border-radius: 12px; font-size: 15px; font-weight: bold; margin-top: 12px; width: 80%;
         }
         .card-box {
-            background: #16213e;
-            padding: 18px;
-            border-radius: 15px;
-            text-align: left;
-            line-height: 1.5;
-            font-size: 14px;
+            background: #16213e; padding: 18px; border-radius: 15px; text-align: left; line-height: 1.5; font-size: 14px;
         }
-        #quest-log {
-            font-size: 13px;
-            color: #ffd166;
-            min-height: 20px;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
+        #quest-log { font-size: 13px; color: #ffd166; min-height: 20px; margin-bottom: 10px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -175,50 +93,55 @@
             <div>⚖️ Карма: <b id="karma-display">0</b></div>
         </div>
         <div id="event-banner">🔥 ИВЕНТ: ДВОЙНОЙ КОД (x2 монет)!</div>
-        <div>Баланс монет:</div>
+        <div>Цель: 1 000 000 монет</div>
         <div id="score">0</div>
         <div id="click-btn">КОДИТЬ 💻</div>
-        <button class="action-btn" id="upgrade-btn">
-            Улучшить ПК (+1 к силе) — <span id="cost">50</span> монет
-        </button>
-        <button class="ending-btn" id="ending-btn">
-            🎬 Финал доступен! Узнать концовку (1000+ монет)
-        </button>
+        <button class="action-btn" id="upgrade-btn">Улучшить ПК (+2 к силе) — 50</button>
+        <button class="ending-btn" id="ending-btn">🎬 1 000 000 достигнут! Узнать концовку</button>
     </div>
-
     <div id="tab-quests" style="display: none;">
-        <div id="quest-log">Выбирай задания: от них зависит финал игры!</div>
-
-        <div class="quest-card">
-            <b>💼 Сделать сайт на заказ</b> (Законно)<br>
-            <small>Награда: +40 монет | Карма: +2</small>
-            <button class="quest-btn" id="q-work1">Выполнить честно</button>
+        <div id="quest-log">Жми на кнопку, как только она загорится!</div>
+        <div id="quests-list">
+            <div class="quest-card">
+                <b>💼 Сделать сайт на заказ</b> (Законно • Без таймера)<br>
+                <small>4 нажатия | Награда: +1 500 | Карма: +3</small>
+                <button class="quest-btn" id="q-work1">Начать (КД: 15с)</button>
+            </div>
+            <div class="quest-card">
+                <b>🛠️ Настроить ПК соседу</b> (Законно • 10 сек на кнопку)<br>
+                <small>4 нажатия | Награда: +4 000 | Карма: +6</small>
+                <button class="quest-btn" id="q-work2">Начать (КД: 25с)</button>
+            </div>
+            <div class="quest-card crime">
+                <b>🎭 Украсть аккаунты</b> (Криминал • 5 сек на кнопку)<br>
+                <small>4 нажатия | Награда: +12 000 | Карма: -8</small>
+                <button class="quest-btn crime-btn" id="q-crime1">Рискнуть (КД: 35с)</button>
+            </div>
+            <div class="quest-card crime">
+                <b>🏦 Взломать крипто-кошелек</b> (Криминал • 3 сек на кнопку)<br>
+                <small>5 нажатий | Награда: +35 000 | Карма: -15</small>
+                <button class="quest-btn crime-btn" id="q-crime2">Взломать (КД: 50с)</button>
+            </div>
         </div>
-
-        <div class="quest-card">
-            <b>🛠️ Настроить ПК соседу</b> (Законно)<br>
-            <small>Награда: +80 монет | Карма: +4</small>
-            <button class="quest-btn" id="q-work2">Помочь соседу</button>
-        </div>
-
-        <div class="quest-card crime">
-            <b>🎭 Украсть аккаунты в игре</b> (Криминал)<br>
-            <small>Награда: +150 монет | Карма: -5</small>
-            <button class="quest-btn crime-btn" id="q-crime1">Рискнуть</button>
-        </div>
-
-        <div class="quest-card crime">
-            <b>🏦 Взломать крипто-кошелек</b> (Криминал)<br>
-            <small>Награда: +350 монет | Карма: -12</small>
-            <button class="quest-btn crime-btn" id="q-crime2">Пойти на взлом</button>
+        <div id="minigame-box">
+            <h3 id="mg-title" style="margin: 0 0 5px 0;">Задание</h3>
+            <div id="mg-progress">Шаг: 0 / 4</div>
+            <div id="mg-timer">Без таймера</div>
+            <div class="grid-4">
+                <button class="mg-pad" data-idx="0">⚡</button>
+                <button class="mg-pad" data-idx="1">⚡</button>
+                <button class="mg-pad" data-idx="2">⚡</button>
+                <button class="mg-pad" data-idx="3">⚡</button>
+            </div>
+            <button class="action-btn" id="mg-cancel" style="background: #4a4e69;">Отмена</button>
         </div>
     </div>
 
     <div id="tab-support" style="display: none;">
         <div class="card-box" style="text-align: center;">
             <h3>💖 Поддержать проект</h3>
-            <p>Если тебе понравился этот кликер и система концовок, лучшая поддержка — рассказать о боте друзьям и подписаться на канал с обновлениями!</p>
-            <p>Новые квесты и улучшения выходят регулярно 🚀</p>
+            <p>Если тебе понравился этот кликер, мини-игры и система концовок, лучшая поддержка — рассказать о боте друзьям и подписаться на канал с обновлениями!</p>
+            <p>Новые задания и улучшения выходят регулярно 🚀</p>
         </div>
     </div>
 
@@ -227,9 +150,7 @@
             <h3>ℹ️ Дополнительная информация</h3>
             <p>Новости об обновлениях игры и новых функциях публикуются здесь:</p>
             <p><b>📢 Мой канал</b> (@markpmg)</p>
-            <a href="https://t.me" target="_blank" class="tg-link-btn">
-                Перейти в «Мой канал» 🚀
-            </a>
+            <a href="https://t.me" target="_blank" class="tg-link-btn">Перейти в «Мой канал» 🚀</a>
         </div>
     </div>
 
@@ -237,30 +158,32 @@
         <div class="card-box" style="text-align: center;">
             <h2 id="ending-title">Концовка</h2>
             <p id="ending-text"></p>
-            <button class="action-btn" id="reset-btn" style="background: #e94560;">
-                🔄 Начать новую игру заново
-            </button>
+            <button class="action-btn" id="reset-btn" style="background: #e94560;">🔄 Начать новую игру заново</button>
         </div>
     </div>
 
     <script>
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.expand();
-        }
+        if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.expand(); }
 
         let coins = parseInt(localStorage.getItem('coins')) || 0;
         let power = parseInt(localStorage.getItem('power')) || 1;
         let cost = parseInt(localStorage.getItem('cost')) || 50;
         let karma = parseInt(localStorage.getItem('karma')) || 0;
         let multiplier = 1;
+        let cooldowns = { work1: 0, work2: 0, crime1: 0, crime2: 0 };
 
-        const scoreEl = document.getElementById('score');
-        const powerEl = document.getElementById('power-display');
-        const karmaEl = document.getElementById('karma-display');
-        const clickBtn = document.getElementById('click-btn');
-        const upgradeBtn = document.getElementById('upgrade-btn');
-        const endingBtn = document.getElementById('ending-btn');
-        const logEl = document.getElementById('quest-log');
+        const questsConfig = {
+            work1:  { title: "💼 Сайт на заказ", steps: 4, limit: 0,  reward: 1500,  karma: 3,   cd: 15, btnId: "q-work1",  baseText: "Начать (КД: 15с)" },
+            work2:  { title: "🛠️ Настройка ПК",  steps: 4, limit: 10, reward: 4000,  karma: 6,   cd: 25, btnId: "q-work2",  baseText: "Начать (КД: 25с)" },
+            crime1: { title: "🎭 Кража аккаунтов", steps: 4, limit: 5, reward: 12000, karma: -8,  cd: 35, btnId: "q-crime1", baseText: "Рискнуть (КД: 35с)" },
+            crime2: { title: "🏦 Взлом кошелька",  steps: 5, limit: 3, reward: 35000, karma: -15, cd: 50, btnId: "q-crime2", baseText: "Взломать (КД: 50с)" }
+        };
+
+        let activeQuest = null, currentStep = 0, litIndex = -1, stepTimer = null, countdownInterval = null;
+        const scoreEl = document.getElementById('score'), powerEl = document.getElementById('power-display');
+        const karmaEl = document.getElementById('karma-display'), clickBtn = document.getElementById('click-btn');
+        const upgradeBtn = document.getElementById('upgrade-btn'), endingBtn = document.getElementById('ending-btn');
+        const logEl = document.getElementById('quest-log'), pads = document.querySelectorAll('.mg-pad');
 
         updateUI();
 
@@ -269,110 +192,143 @@
             coins += power * multiplier;
             clickBtn.classList.add('pressed');
             setTimeout(() => clickBtn.classList.remove('pressed'), 80);
-            save();
-            updateUI();
+            save(); updateUI();
         });
 
         upgradeBtn.addEventListener('click', function() {
             if (coins >= cost) {
                 coins -= cost;
-                power += 1;
-                cost = Math.floor(cost * 1.6);
-                save();
-                updateUI();
+                power += Math.max(2, Math.floor(power * 0.35) + 1);
+                cost = Math.floor(cost * 1.45);
+                save(); updateUI();
             } else {
                 upgradeBtn.innerText = "❌ Не хватает монет!";
-                setTimeout(() => {
-                    upgradeBtn.innerHTML = `Улучшить ПК (+1 к силе) — <span id="cost">${cost}</span> монет`;
-                }, 1000);
+                setTimeout(() => updateUI(), 900);
             }
         });
-
-        document.getElementById('q-work1').addEventListener('click', function() {
-            coins += 40;
-            karma += 2;
-            logEl.innerText = "✅ Ты честно выполнил заказ (+40 монет, +2 к карме)";
-            save();
-            updateUI();
+        Object.keys(questsConfig).forEach(qKey => {
+            document.getElementById(questsConfig[qKey].btnId).addEventListener('click', () => {
+                if (Date.now() < cooldowns[qKey]) return;
+                startMiniGame(qKey);
+            });
         });
 
-        document.getElementById('q-work2').addEventListener('click', function() {
-            coins += 80;
-            karma += 4;
-            logEl.innerText = "✅ Сосед доволен! (+80 монет, +4 к карме)";
-            save();
-            updateUI();
+        function startMiniGame(qKey) {
+            activeQuest = questsConfig[qKey];
+            activeQuest.key = qKey;
+            currentStep = 0;
+            document.getElementById('quests-list').style.display = 'none';
+            document.getElementById('minigame-box').style.display = 'block';
+            document.getElementById('mg-title').innerText = activeQuest.title;
+            nextStep();
+        }
+
+        function nextStep() {
+            clearTimeout(stepTimer);
+            clearInterval(countdownInterval);
+            pads.forEach(p => p.classList.remove('lit'));
+
+            if (currentStep >= activeQuest.steps) { finishMiniGame(true); return; }
+
+            document.getElementById('mg-progress').innerText = `Нажато: ${currentStep} из ${activeQuest.steps}`;
+            let nextIdx;
+            do { nextIdx = Math.floor(Math.random() * 4); } while (nextIdx === litIndex);
+            litIndex = nextIdx;
+            pads[litIndex].classList.add('lit');
+
+            const timerEl = document.getElementById('mg-timer');
+            if (activeQuest.limit === 0) {
+                timerEl.innerText = "⏳ Без таймера (жми на светящуюся)";
+            } else {
+                let timeLeft = activeQuest.limit;
+                timerEl.innerText = `⏱️ Осталось: ${timeLeft.toFixed(1)} сек`;
+                countdownInterval = setInterval(() => {
+                    timeLeft -= 0.1;
+                    if (timeLeft <= 0) clearInterval(countdownInterval);
+                    else timerEl.innerText = `⏱️ Осталось: ${timeLeft.toFixed(1)} сек`;
+                }, 100);
+
+                stepTimer = setTimeout(() => {
+                    finishMiniGame(false, "⏰ Время вышло! Ты не успел нажать.");
+                }, activeQuest.limit * 1000);
+            }
+        }
+
+        pads.forEach(pad => {
+            pad.addEventListener('pointerdown', function(e) {
+                e.preventDefault();
+                if (!activeQuest) return;
+                const idx = parseInt(this.getAttribute('data-idx'));
+                if (idx === litIndex) { currentStep++; nextStep(); }
+                else { finishMiniGame(false, "❌ Ошибка! Нажата не та кнопка."); }
+            });
         });
 
-        document.getElementById('q-crime1').addEventListener('click', function() {
-            coins += 150;
-            karma -= 5;
-            logEl.innerText = "⚠️ Аккаунты проданы, но за тобой следят... (+150 монет, -5 кармы)";
-            save();
-            updateUI();
-        });
+        document.getElementById('mg-cancel').addEventListener('click', () => finishMiniGame(false, "🚫 Задание отменено."));
 
-        document.getElementById('q-crime2').addEventListener('click', function() {
-            coins += 350;
-            karma -= 12;
-            logEl.innerText = "🚨 Крупный куш! Полиция уже ищет хакера (+350 монет, -12 кармы)";
-            save();
-            updateUI();
-        });
+        function finishMiniGame(success, failReason) {
+            clearTimeout(stepTimer);
+            clearInterval(countdownInterval);
+            pads.forEach(p => p.classList.remove('lit'));
+
+            const cdSeconds = success ? activeQuest.cd : Math.ceil(activeQuest.cd / 2);
+            cooldowns[activeQuest.key] = Date.now() + cdSeconds * 1000;
+
+            if (success) {
+                coins += activeQuest.reward;
+                karma += activeQuest.karma;
+                logEl.innerText = `✅ Успех! +${activeQuest.reward.toLocaleString()} монет | Карма: ${activeQuest.karma > 0 ? '+' : ''}${activeQuest.karma}`;
+            } else {
+                logEl.innerText = `${failReason} (КД: ${cdSeconds}с)`;
+            }
+
+            activeQuest = null;
+            document.getElementById('minigame-box').style.display = 'none';
+            document.getElementById('quests-list').style.display = 'block';
+            save(); updateUI();
+        }
+
+        setInterval(() => {
+            const now = Date.now();
+            Object.keys(questsConfig).forEach(qKey => {
+                const cfg = questsConfig[qKey], btn = document.getElementById(cfg.btnId);
+                const diff = Math.ceil((cooldowns[qKey] - now) / 1000);
+                if (diff > 0) { btn.disabled = true; btn.innerText = `⏳ Перезарядка: ${diff} сек`; }
+                else { btn.disabled = false; btn.innerText = cfg.baseText; }
+            });
+        }, 500);
 
         endingBtn.addEventListener('click', function() {
-            ['tab-game', 'tab-quests', 'tab-support', 'tab-info'].forEach(id => {
-                document.getElementById(id).style.display = 'none';
-            });
+            ['tab-game', 'tab-quests', 'tab-support', 'tab-info'].forEach(id => document.getElementById(id).style.display = 'none');
             document.getElementById('tab-ending').style.display = 'block';
-
-            const title = document.getElementById('ending-title');
-            const text = document.getElementById('ending-text');
-
+            const title = document.getElementById('ending-title'), text = document.getElementById('ending-text');
             if (karma >= 0) {
-                title.innerText = "🏆 ГЛАВНАЯ КОНЦОВКА: Легенда IT!";
-                title.style.color = "#4cc9f0";
-                text.innerText = `Ты накопил ${coins} монет честным трудом (Карма: ${karma}). Твои проекты заметила крупная IT-компания, ты купил топовое оборудование и стал успешным разработчиком!`;
+                title.innerText = "🏆 ГЛАВНАЯ КОНЦОВКА: Легенда IT!"; title.style.color = "#4cc9f0";
+                text.innerText = `Ты честно накопил ${coins.toLocaleString()} монет (Карма: ${karma}). Ты открыл свою IT-студию, купил лучшее железо и стал уважаемым разработчиком!`;
             } else {
-                title.innerText = "🚔 ПЛОХАЯ КОНЦОВКА: Арест!";
-                title.style.color = "#e94560";
-                text.innerText = `Ты накопил ${coins} монет, но выбрал путь преступника (Карма: ${karma}). Киберполиция вычислила тебя по IP, все деньги конфисковали, а тебя посадили!`;
+                title.innerText = "🚔 ПЛОХАЯ КОНЦОВКА: Арест!"; title.style.color = "#e94560";
+                text.innerText = `Ты накопил ${coins.toLocaleString()} монет, но выбрал путь преступника (Карма: ${karma}). Киберполиция отследила взломы, конфисковала миллион и отправила тебя за решетку!`;
             }
         });
 
-        document.getElementById('reset-btn').addEventListener('click', function() {
-            localStorage.clear();
-            location.reload();
-        });
+        document.getElementById('reset-btn').addEventListener('click', () => { localStorage.clear(); location.reload(); });
 
         function save() {
-            localStorage.setItem('coins', coins);
-            localStorage.setItem('power', power);
-            localStorage.setItem('cost', cost);
-            localStorage.setItem('karma', karma);
+            localStorage.setItem('coins', coins); localStorage.setItem('power', power);
+            localStorage.setItem('cost', cost); localStorage.setItem('karma', karma);
         }
 
         function updateUI() {
-            scoreEl.innerText = coins;
-            powerEl.innerText = power;
-            karmaEl.innerText = karma;
-            karmaEl.style.color = karma >= 0 ? "#4cc9f0" : "#e94560";
-
-            const currentCostEl = document.getElementById('cost');
-            if (currentCostEl) currentCostEl.innerText = cost;
-
-            if (coins >= 1000) {
-                endingBtn.style.display = 'inline-block';
-            }
+            scoreEl.innerText = coins.toLocaleString(); powerEl.innerText = power.toLocaleString();
+            karmaEl.innerText = karma; karmaEl.style.color = karma >= 0 ? "#4cc9f0" : "#e94560";
+            let nextGain = Math.max(2, Math.floor(power * 0.35) + 1);
+            upgradeBtn.innerHTML = `Улучшить ПК (+${nextGain.toLocaleString()} к силе) — ${cost.toLocaleString()}`;
+            if (coins >= 1000000) endingBtn.style.display = 'inline-block';
         }
 
         function switchTab(activeId, btnId) {
-            ['tab-game', 'tab-quests', 'tab-support', 'tab-info', 'tab-ending'].forEach(id => {
-                document.getElementById(id).style.display = (id === activeId) ? 'block' : 'none';
-            });
-            ['btn-tab-game', 'btn-tab-quests', 'btn-tab-support', 'btn-tab-info'].forEach(id => {
-                document.getElementById(id).classList.toggle('active', id === btnId);
-            });
+            ['tab-game', 'tab-quests', 'tab-support', 'tab-info', 'tab-ending'].forEach(id => document.getElementById(id).style.display = (id === activeId) ? 'block' : 'none');
+            ['btn-tab-game', 'btn-tab-quests', 'btn-tab-support', 'btn-tab-info'].forEach(id => document.getElementById(id).classList.toggle('active', id === btnId));
         }
 
         document.getElementById('btn-tab-game').addEventListener('click', () => switchTab('tab-game', 'btn-tab-game'));
@@ -382,12 +338,8 @@
 
         setInterval(() => {
             if (Math.random() > 0.3) {
-                multiplier = 2;
-                document.getElementById('event-banner').style.display = 'block';
-                setTimeout(() => {
-                    multiplier = 1;
-                    document.getElementById('event-banner').style.display = 'none';
-                }, 10000);
+                multiplier = 2; document.getElementById('event-banner').style.display = 'block';
+                setTimeout(() => { multiplier = 1; document.getElementById('event-banner').style.display = 'none'; }, 10000);
             }
         }, 20000);
     </script>
