@@ -335,28 +335,41 @@
             });
             modal.style.display = 'flex';
         }
+        let eventCountdown = 60;
+        const evTimerBadge = document.createElement('div');
+        evTimerBadge.style.cssText = "font-size:12px;color:#ffd166;margin-bottom:6px;font-weight:bold;";
+        evTimerBadge.innerText = "⏳ Следующий ивент через: 60с";
+        document.getElementById('tab-game').insertBefore(evTimerBadge, document.getElementById('event-banner'));
 
-        setInterval(() => {
+        function triggerRandomEvent() {
             if (modal.style.display === 'flex') return;
             const r = Math.random();
-            if (r < 0.34) {
+            if (r < 0.25) {
                 openEventModal("🛒 Поход в магазин", "Ты проголодался. Сходить в магазин за энергетиком?", [
                     { label: "⚡ Купить за 200 (x2 код на 15с)", action: () => {
-                        if (coins >= 200) { coins -= 200; multiplier = 2; setTimeout(() => multiplier = 1, 15000); }
+                        if (coins >= 200) { coins -= 200; multiplier = 2; document.getElementById('event-banner').style.display = 'block'; setTimeout(() => { multiplier = 1; document.getElementById('event-banner').style.display = 'none'; }, 15000); }
                     }},
                     { label: "🚶 Остаться кодить (+500 монет)", red: true, action: () => { coins += 500; } }
                 ]);
-            } else if (r < 0.67) {
+            } else if (r < 0.5) {
                 openEventModal("🛡️ Взлом сервера!", "Неизвестный хакер пытается украсть твои монеты!", [
-                    { label: "🔒 Включить фаервол (Защититься)", action: () => { coins += 1000; } },
+                    { label: "🔒 Включить фаервол (Защититься +1 000)", action: () => { coins += 1000; } },
                     { label: "❌ Проигнорировать (-2 000 монет)", red: true, action: () => { coins = Math.max(0, coins - 2000); } }
                 ]);
-            } else {
+            } else if (r < 0.75) {
                 openEventModal("🎁 Удачная находка", "Ты нашел старый жесткий диск с крипто-бонусом!", [
                     { label: "💰 Забрать +3 500 монет", action: () => { coins += 3500; } }
                 ]);
+            } else {
+                openEventModal("🎲 Рискованный код", "Заказчик предлагает двойную оплату за срочный баг-фикс!", [
+                    { label: "🔥 Рискнуть (50% +5 000 / 50% -1 000)", action: () => {
+                        if (Math.random() > 0.5) coins += 5000; else coins = Math.max(0, coins - 1000);
+                    }},
+                    { label: "🛡️ Отказаться (+500 монет безопасно)", red: true, action: () => { coins += 500; } }
+                ]);
             }
-        }, 120000);
+        }
+
         setInterval(() => {
             const now = Date.now();
             (modeQuests[mode] || modeQuests.normal).forEach(q => {
@@ -366,7 +379,16 @@
                 btn.disabled = diff > 0;
                 btn.innerText = diff > 0 ? `⏳ КД: ${diff}с` : `Начать (КД: ${q.cd}с)`;
             });
-        }, 500);
+
+            if (modal.style.display !== 'flex') {
+                eventCountdown--;
+                if (eventCountdown <= 0) {
+                    eventCountdown = 60;
+                    triggerRandomEvent();
+                }
+                evTimerBadge.innerText = `⏳ Следующий ивент через: ${eventCountdown}с`;
+            }
+        }, 1000);
 
         function renderModes() {
             const box = document.getElementById('modes-list');
@@ -389,7 +411,6 @@
                 box.appendChild(div);
             });
         }
-
         function showEnding(type) {
             ['tab-game', 'tab-quests', 'tab-modes', 'tab-support', 'tab-info'].forEach(id => document.getElementById(id).style.display = 'none');
             document.getElementById('tab-ending').style.display = 'block';
